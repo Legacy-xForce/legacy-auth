@@ -29,7 +29,7 @@ const apps = [
   {
     id: "casino" as const,
     name: "Casino",
-    url: "https://casino.legacy-group.tech",
+    url: "https://legacy-casino.pages.dev",
     repo: "https://github.com/Legacy-xForce/legacy-casino",
   },
 ];
