@@ -26,7 +26,7 @@ defineProps<{ title: string }>();
           <div
             class="flex size-14 items-center justify-center rounded-2xl border border-accent/25 bg-accent/10 text-fg shadow-[0_0_40px_-6px_color-mix(in_oklab,var(--color-accent)_45%,transparent)]"
           >
-            <BrandMark class="size-7" />
+            <BrandMark size="lg" />
           </div>
           <h1 class="m-0 mt-5 text-display text-fg">{{ title }}</h1>
           <slot name="subtitle" />

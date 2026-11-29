@@ -266,6 +266,19 @@ button,
 
 /* ---------- Utilities ---------- */
 
+/* The pack ships dark and light glyphs; follow the app's light theme. */
+.brand-mark-light {
+  display: none;
+}
+
+:root[data-theme='catppuccin-latte'] .brand-mark-dark {
+  display: none;
+}
+
+:root[data-theme='catppuccin-latte'] .brand-mark-light {
+  display: block;
+}
+
 @utility tabular {
   font-variant-numeric: tabular-nums;
 }
