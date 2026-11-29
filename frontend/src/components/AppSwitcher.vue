@@ -32,7 +32,6 @@ const apps = [
 const appLinks = computed(() =>
   apps.map((app) => ({ ...app, url: app.id === props.current ? window.location.origin : app.url })),
 );
-const repository = computed(() => apps.find((app) => app.id === props.current)?.repo ?? "");
 
 const open = ref(false);
 const root = ref<HTMLElement | null>(null);
@@ -71,44 +70,45 @@ useDismiss(root, open);
       >
         <p class="display-text text-title m-0 mb-3 px-1">Legacy <span class="text-muted">Apps</span></p>
         <div class="grid grid-cols-3 gap-1">
-          <a
+          <div
             v-for="app in appLinks"
             :key="app.id"
-            role="menuitem"
-            :href="app.url"
-            :aria-current="app.id === current ? 'page' : undefined"
-            class="pressable flex flex-col items-center gap-2 rounded-xl p-2 no-underline"
+            class="relative flex flex-col items-center gap-2 rounded-xl p-2"
             :class="app.id === current ? '!bg-fg/8' : 'hover:bg-fg/6'"
           >
-            <span class="relative block size-12">
-              <img
-                :src="`/brand/${app.id}-dark.svg`"
-                class="brand-mark-dark absolute inset-0 size-full"
-                alt=""
-                aria-hidden="true"
-              />
-              <img
-                :src="`/brand/${app.id}-light.svg`"
-                class="brand-mark-light absolute inset-0 hidden size-full"
-                alt=""
-                aria-hidden="true"
-              />
-            </span>
-            <span class="text-meta text-fg text-center font-medium leading-tight">{{ app.name }}</span>
-          </a>
-        </div>
-        <div class="mx-1 mt-3 mb-1 h-px bg-line" />
-        <div class="flex justify-center">
-          <a
-            :href="repository"
-            :aria-label="`${apps.find((app) => app.id === current)?.name} source on GitHub`"
-            title="View source on GitHub"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="icon-btn text-muted hover:bg-fg/6 hover:text-fg size-9 border-0 bg-transparent"
-          >
-            <Github :size="20" />
-          </a>
+            <a
+              role="menuitem"
+              :href="app.url"
+              :aria-current="app.id === current ? 'page' : undefined"
+              class="pressable flex flex-col items-center gap-2 no-underline"
+            >
+              <span class="relative block size-12">
+                <img
+                  :src="`/brand/${app.id}-dark.svg`"
+                  class="brand-mark-dark absolute inset-0 size-full"
+                  alt=""
+                  aria-hidden="true"
+                />
+                <img
+                  :src="`/brand/${app.id}-light.svg`"
+                  class="brand-mark-light absolute inset-0 hidden size-full"
+                  alt=""
+                  aria-hidden="true"
+                />
+              </span>
+              <span class="text-meta text-fg text-center font-medium leading-tight">{{ app.name }}</span>
+            </a>
+            <a
+              :href="app.repo"
+              :aria-label="`${app.name} source on GitHub`"
+              title="View source on GitHub"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="pressable text-muted hover:text-fg absolute right-1 bottom-6 flex size-5 items-center justify-center rounded-full bg-fg/8"
+            >
+              <Github :size="12" />
+            </a>
+          </div>
         </div>
       </div>
     </Transition>
