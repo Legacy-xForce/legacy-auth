@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { CalendarDays, Github, MapPin, Shield } from "lucide-vue-next";
+import { Github } from "lucide-vue-next";
 import { useDismiss } from "../composables/useDismiss";
 
 type AppId = "calendar" | "tracker" | "auth";
@@ -11,21 +11,18 @@ const apps = [
   {
     id: "calendar" as const,
     name: "Calendar",
-    icon: CalendarDays,
     url: "https://calendar.legacy-group.tech",
     repo: "https://github.com/Legacy-xForce/legacy-calendar",
   },
   {
     id: "tracker" as const,
     name: "Tracker",
-    icon: MapPin,
     url: "https://tracker.legacy-group.tech",
     repo: "https://github.com/Legacy-xForce/legacytracker",
   },
   {
     id: "auth" as const,
     name: "Auth",
-    icon: Shield,
     url: "https://auth.legacy-group.tech",
     repo: "https://github.com/Legacy-xForce/legacy-auth",
   },
@@ -83,11 +80,19 @@ useDismiss(root, open);
             class="pressable flex flex-col items-center gap-2 rounded-xl p-2 no-underline"
             :class="app.id === current ? '!bg-fg/8' : 'hover:bg-fg/6'"
           >
-            <span
-              class="flex size-12 items-center justify-center rounded-full"
-              :class="app.id === current ? 'bg-accent/10 text-accent' : 'bg-fg/6 text-muted'"
-            >
-              <component :is="app.icon" :size="22" />
+            <span class="relative block size-12">
+              <img
+                :src="`/brand/${app.id}-dark.svg`"
+                class="brand-mark-dark absolute inset-0 size-full"
+                alt=""
+                aria-hidden="true"
+              />
+              <img
+                :src="`/brand/${app.id}-light.svg`"
+                class="brand-mark-light absolute inset-0 hidden size-full"
+                alt=""
+                aria-hidden="true"
+              />
             </span>
             <span class="text-meta text-fg text-center font-medium leading-tight">{{ app.name }}</span>
           </a>
