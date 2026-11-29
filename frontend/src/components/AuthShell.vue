@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppSwitcher from "./AppSwitcher.vue";
 import BrandMark from "./BrandMark.vue";
 import ThemeMenu from "./ThemeMenu.vue";
 
@@ -16,7 +17,8 @@ defineProps<{ title: string }>();
       aria-hidden="true"
     />
 
-    <header class="flex justify-end px-4 pt-[max(1rem,env(safe-area-inset-top))] sm:px-6 sm:pt-6">
+    <header class="flex justify-end gap-2 px-4 pt-[max(1rem,env(safe-area-inset-top))] sm:px-6 sm:pt-6">
+      <AppSwitcher current="auth" />
       <ThemeMenu />
     </header>
 

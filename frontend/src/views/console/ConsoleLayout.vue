@@ -4,6 +4,7 @@ import { RouterLink, RouterView, useRouter } from "vue-router";
 import { useAuthStore } from "../../stores/auth";
 import { useDismiss } from "../../composables/useDismiss";
 import { ROLE_LABELS } from "../../constants";
+import AppSwitcher from "../../components/AppSwitcher.vue";
 import BrandMark from "../../components/BrandMark.vue";
 import Icon from "../../components/Icon.vue";
 import UserAvatar from "../../components/UserAvatar.vue";
@@ -50,44 +51,47 @@ async function logout() {
           </RouterLink>
         </nav>
 
-        <div ref="menu" class="relative ml-auto">
-          <button
-            type="button"
-            class="pressable flex h-10 cursor-pointer items-center gap-2.5 rounded-full py-1 pr-1 pl-1 hover:bg-fg/6 sm:pr-3.5"
-            aria-haspopup="menu"
-            :aria-expanded="menuOpen"
-            aria-label="Account menu"
-            @click="menuOpen = !menuOpen"
-          >
-            <UserAvatar v-if="auth.user" :user-id="auth.user.id" :name="auth.user.display_name || auth.user.username" :size="32" />
-            <span class="hidden max-w-40 truncate text-meta font-semibold sm:inline">{{ auth.user?.display_name || auth.user?.username }}</span>
-          </button>
-
-          <Transition name="pop">
-            <div
-              v-if="menuOpen"
-              role="menu"
-              class="absolute top-[calc(100%+0.5rem)] right-0 z-40 w-64 origin-top-right rounded-2xl border border-line bg-overlay p-1.5 shadow-(--shadow-overlay)"
+        <div class="ml-auto flex items-center gap-2">
+          <AppSwitcher current="auth" />
+          <div ref="menu" class="relative">
+            <button
+              type="button"
+              class="pressable flex h-10 cursor-pointer items-center gap-2.5 rounded-full py-1 pr-1 pl-1 hover:bg-fg/6 sm:pr-3.5"
+              aria-haspopup="menu"
+              :aria-expanded="menuOpen"
+              aria-label="Account menu"
+              @click="menuOpen = !menuOpen"
             >
-              <div class="flex items-center gap-3 px-2.5 pt-2 pb-3">
-                <UserAvatar v-if="auth.user" :user-id="auth.user.id" :name="auth.user.display_name || auth.user.username" :size="40" />
-                <div class="min-w-0">
-                  <div class="truncate text-body font-semibold">{{ auth.user?.display_name || auth.user?.username }}</div>
-                  <div class="truncate text-meta text-muted">@{{ auth.user?.username }} · {{ ROLE_LABELS[auth.user?.role ?? "user"] }}</div>
-                </div>
-              </div>
-              <div class="mx-1 mb-1.5 h-px bg-line" />
-              <button
-                type="button"
-                role="menuitem"
-                class="flex h-10 w-full cursor-pointer items-center gap-3 rounded-[10px] px-2.5 text-meta font-medium text-fg hover:bg-fg/6"
-                @click="logout"
+              <UserAvatar v-if="auth.user" :user-id="auth.user.id" :name="auth.user.display_name || auth.user.username" :size="32" />
+              <span class="hidden max-w-40 truncate text-meta font-semibold sm:inline">{{ auth.user?.display_name || auth.user?.username }}</span>
+            </button>
+
+            <Transition name="pop">
+              <div
+                v-if="menuOpen"
+                role="menu"
+                class="absolute top-[calc(100%+0.5rem)] right-0 z-40 w-64 origin-top-right rounded-2xl border border-line bg-overlay p-1.5 shadow-(--shadow-overlay)"
               >
-                <Icon name="logout" :size="16" class="text-muted" />
-                Sign out
-              </button>
-            </div>
-          </Transition>
+                <div class="flex items-center gap-3 px-2.5 pt-2 pb-3">
+                  <UserAvatar v-if="auth.user" :user-id="auth.user.id" :name="auth.user.display_name || auth.user.username" :size="40" />
+                  <div class="min-w-0">
+                    <div class="truncate text-body font-semibold">{{ auth.user?.display_name || auth.user?.username }}</div>
+                    <div class="truncate text-meta text-muted">@{{ auth.user?.username }} · {{ ROLE_LABELS[auth.user?.role ?? "user"] }}</div>
+                  </div>
+                </div>
+                <div class="mx-1 mb-1.5 h-px bg-line" />
+                <button
+                  type="button"
+                  role="menuitem"
+                  class="flex h-10 w-full cursor-pointer items-center gap-3 rounded-[10px] px-2.5 text-meta font-medium text-fg hover:bg-fg/6"
+                  @click="logout"
+                >
+                  <Icon name="logout" :size="16" class="text-muted" />
+                  Sign out
+                </button>
+              </div>
+            </Transition>
+          </div>
         </div>
       </div>
     </header>
