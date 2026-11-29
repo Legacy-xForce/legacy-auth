@@ -1,5 +1,13 @@
 # Legacy Auth
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)"  srcset="docs/brand/auth-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/brand/auth-light.svg">
+    <img alt="Legacy Auth" src="docs/brand/auth-dark.svg" width="96">
+  </picture>
+</p>
+
 A lightweight Bun-based authentication service for the Legacy ecosystem, plus a Vue 3 management console for administering users.
 
 This is a monorepo (Bun workspaces):
