@@ -38,6 +38,7 @@ Backend source is organized by concern: `backend/src/routes/` holds one module p
 - OpenAPI spec at `GET /openapi.json`
 - JWT access tokens (ES256) + refresh tokens (HS256)
 - JWKS endpoint at `GET /.well-known/jwks.json` for public key discovery
+- an installable PWA: the console has a web app manifest and a service worker that caches the app shell and fingerprinted assets for offline opens; API and OIDC responses are never cached
 - in-memory username/password cache
 - PostgreSQL backed refresh token revocation
 - Bun password hashing with Argon2 for new passwords
@@ -464,6 +465,15 @@ The Scalar bundle is loaded from a version-pinned jsDelivr URL. Self-hosting the
 ## Frontend
 
 The console (`frontend/`) is a Vue 3 + Vite SPA. It talks to the backend over the API described above, using `VITE_API_URL` (empty/same-origin by default) as the base URL. Non-admin users only see the Settings page (avatar, display name, username, password); the Users section requires the `admin` role.
+
+### Offline support
+
+`public/manifest.webmanifest` makes the console installable under `/` (the icons in `public/icons/` come from the brand pack, and `manifest-icons.json` keeps the colour/icon metadata in one place). The service worker in `public/sw.js` is registered only in production builds and:
+
+- precaches the app shell, manifest, icons and the assets referenced by the built `index.html` (including fonts) when it installs;
+- serves navigations network-first with the cached shell as the offline fallback, so a deep link like `/settings` still opens the app without a connection;
+- serves fingerprinted `/assets/*` cache-first and other static files stale-while-revalidate;
+- never caches `/auth/*`, `/admin/*`, OIDC endpoints, avatars or the API docs. Data is always fetched live, so offline mode can render the UI but cannot sign in or load user data.
 
 ## Docker
 

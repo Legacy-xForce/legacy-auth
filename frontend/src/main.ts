@@ -17,3 +17,11 @@ installApiClient(useAuthStore(pinia));
 
 app.use(router);
 app.mount("#app");
+
+// The service worker caches the app shell for offline use. Skip it in dev,
+// where Vite's HMR and a persistent cache would fight each other.
+if (import.meta.env.PROD && "serviceWorker" in navigator) {
+  navigator.serviceWorker.register("/sw.js").catch((error) => {
+    console.error("Service worker registration failed", error);
+  });
+}
