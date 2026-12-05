@@ -11,12 +11,13 @@ withDefaults(defineProps<{ headingId?: string; activeDescription?: string }>(), 
 
 const calendar = defineModel<boolean>("calendar", { required: true });
 const tracker = defineModel<boolean>("tracker", { required: true });
+const casino = defineModel<boolean>("casino", { required: true });
 const active = defineModel<boolean>("active", { required: true });
 
-const scopeValue = (key: AppScopeKey) => (key === "calendar" ? calendar.value : tracker.value);
+const models = { calendar, tracker, casino };
+const scopeValue = (key: AppScopeKey) => models[key].value;
 function setScope(key: AppScopeKey, value: boolean) {
-  if (key === "calendar") calendar.value = value;
-  else tracker.value = value;
+  models[key].value = value;
 }
 </script>
 

@@ -22,6 +22,7 @@ const role = ref<Role>("user");
 const active = ref(true);
 const calendarScope = ref(false);
 const trackerScope = ref(false);
+const casinoScope = ref(false);
 const error = ref("");
 const saving = ref(false);
 
@@ -41,9 +42,11 @@ async function create() {
       active: active.value,
     });
     // Creating takes no scopes, so app access is granted right after.
-    if (calendarScope.value || trackerScope.value) {
+    if (calendarScope.value || trackerScope.value || casinoScope.value) {
       try {
-        await api.patch<User>(`/admin/users/${created.id}`, { scopes: { calendar: calendarScope.value, tracker: trackerScope.value } });
+        await api.patch<User>(`/admin/users/${created.id}`, {
+          scopes: { calendar: calendarScope.value, tracker: trackerScope.value, casino: casinoScope.value },
+        });
       } catch (err) {
         toast.error(`User created, but app access wasn't saved: ${errorMessage(err, "unknown error")}`);
         router.push({ name: "user-edit", params: { id: created.id } });
@@ -89,6 +92,7 @@ async function create() {
       <AppAccessSection
         v-model:calendar="calendarScope"
         v-model:tracker="trackerScope"
+        v-model:casino="casinoScope"
         v-model:active="active"
       />
 

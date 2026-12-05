@@ -131,9 +131,9 @@ describe("users", () => {
     const user = await createTestUser();
     const tokens = await loginOk(app, user);
     const updated = await call(app, "PATCH", `/admin/users/${user.id}`, { token: adminToken, json: { scopes: { calendar: true, tracker: false } } });
-    expect(updated.body.scopes).toEqual({ calendar: true, tracker: false });
+    expect(updated.body.scopes).toEqual({ calendar: true, tracker: false, casino: false });
     const refreshed = await call(app, "POST", "/auth/refresh", { json: { refresh_token: tokens.refresh_token } });
-    expect(verifyWithJwks(refreshed.body.access_token).scopes).toEqual({ calendar: true, tracker: false });
+    expect(verifyWithJwks(refreshed.body.access_token).scopes).toEqual({ calendar: true, tracker: false, casino: false });
   });
 
   test("setting a password revokes every session and the new password works", async () => {
@@ -188,7 +188,7 @@ describe("own profile and avatars", () => {
     const token = (await loginOk(app, user)).access_token;
     const result = await call(app, "PATCH", "/auth/me", { token, json: { role: "admin", scopes: { calendar: true, tracker: true } } });
     expect(result.body.role).toBe("user");
-    expect(result.body.scopes).toEqual({ calendar: false, tracker: false });
+    expect(result.body.scopes).toEqual({ calendar: false, tracker: false, casino: false });
   });
 
   test("uploads and serves a profile picture", async () => {

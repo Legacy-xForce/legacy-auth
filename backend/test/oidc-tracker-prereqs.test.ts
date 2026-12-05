@@ -38,7 +38,7 @@ const CALENDAR = "urn:legacy:calendar";
 const SCOPES = "openid profile tracker.read tracker.write calendar.read offline_access";
 const SCOPES_FOR_CLIENT = ["openid", "profile", "tracker.read", "tracker.write", "calendar.read", "offline_access"];
 const both = { calendar: true, tracker: true };
-const trackerOnly = { calendar: false, tracker: true };
+const trackerOnly = { calendar: false, tracker: true, casino: false };
 
 const claimsOf = (token: string) => decode(token).payload as any;
 

@@ -170,7 +170,7 @@ describe("tokens", () => {
     expect(claims.username).toBe(user.username);
     expect(claims.display_name).toBe(user.displayName ?? user.username);
     expect(claims.role).toBe("admin");
-    expect(claims.scopes).toEqual({ calendar: true, tracker: false });
+    expect(claims.scopes).toEqual({ calendar: true, tracker: false, casino: false });
   });
 
   test("a resource server's own checks accept it (issuer, token type, audience, scope)", () => {

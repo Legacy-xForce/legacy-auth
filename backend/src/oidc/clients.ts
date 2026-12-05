@@ -445,6 +445,7 @@ function defaultClients(): { id: string; fields: ClientFields }[] {
   });
   const calendar = resourceForAudience("calendar");
   const tracker = resourceForAudience("tracker");
+  const casino = resourceForAudience("casino");
   const calendarScopes = seedScopes(...calendar.scopes);
   // Events on the map need a calendar token, but only read access to it.
   const trackerScopes = seedScopes(...tracker.scopes, calendar.scopes[0]);
@@ -495,6 +496,21 @@ function defaultClients(): { id: string; fields: ClientFields }[] {
         allowed_scopes: trackerScopes,
         primary_resource: tracker.indicator,
         default_resources: [tracker.indicator, calendar.indicator],
+      },
+    },
+    // The casino's web app: a public client, tokens in the browser like the calendar's. It has no server
+    // yet, so no back-channel logout URI; PATCH one in when the casino backend can answer it.
+    {
+      id: "casino-spa",
+      fields: {
+        name: "Legacy Casino (web)",
+        is_public: true,
+        redirect_uris: ["https://casino.legacy-group.tech/callback", "https://legacy-casino.pages.dev/callback", "http://localhost:5173/callback"],
+        post_logout_redirect_uris: ["https://casino.legacy-group.tech/", "https://legacy-casino.pages.dev/", "http://localhost:5173/"],
+        backchannel_logout_uri: null,
+        allowed_scopes: seedScopes(...casino.scopes),
+        primary_resource: casino.indicator,
+        default_resources: [casino.indicator],
       },
     },
     {

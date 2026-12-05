@@ -412,7 +412,7 @@ describe("disabling a client", () => {
 });
 
 describe("the seeded clients", () => {
-  const seeded = ["calendar-web", "calendar-spa", "tracker-spa", "tracker-mobile", "auth-console"];
+  const seeded = ["calendar-web", "calendar-spa", "tracker-spa", "tracker-mobile", "casino-spa", "auth-console"];
 
   test("exist, disabled, so deploying changes nothing for users", async () => {
     for (const id of seeded) {
@@ -451,6 +451,15 @@ describe("the seeded clients", () => {
       backchannel_logout_uri: "https://tracker.legacy-group.tech/auth/backchannel-logout",
       allowed_scopes: trackerScopes,
       ...trackerResources,
+    });
+    expect((await get("casino-spa")).body).toMatchObject({
+      is_public: true,
+      redirect_uris: ["https://casino.legacy-group.tech/callback", "https://legacy-casino.pages.dev/callback", "http://localhost:5173/callback"],
+      post_logout_redirect_uris: ["https://casino.legacy-group.tech/", "https://legacy-casino.pages.dev/", "http://localhost:5173/"],
+      backchannel_logout_uri: null,
+      allowed_scopes: ["openid", "profile", "casino.read", "casino.write", "offline_access"],
+      primary_resource: "urn:legacy:casino",
+      default_resources: ["urn:legacy:casino"],
     });
     expect((await get("auth-console")).body).toMatchObject({
       is_public: false,

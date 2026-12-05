@@ -30,7 +30,7 @@ export const oidcPaths: Record<string, unknown> = {
         { name: "client_id", in: "query", required: true, schema: { type: "string" } },
         { name: "redirect_uri", in: "query", required: true, schema: { type: "string" } },
         { name: "scope", in: "query", required: true, schema: { type: "string", example: "openid profile calendar.read calendar.write offline_access" } },
-        { name: "resource", in: "query", schema: { type: "string", enum: ["urn:legacy:calendar", "urn:legacy:tracker"] }, description: "The app whose API the access token is for. The token's `aud` is `calendar` or `tracker`." },
+        { name: "resource", in: "query", schema: { type: "string", enum: ["urn:legacy:calendar", "urn:legacy:tracker", "urn:legacy:casino"] }, description: "The app whose API the access token is for. The token's `aud` is `calendar`, `tracker` or `casino`." },
         { name: "code_challenge", in: "query", required: true, schema: { type: "string" } },
         { name: "code_challenge_method", in: "query", required: true, schema: { type: "string", enum: ["S256"] } },
         { name: "state", in: "query", schema: { type: "string" }, description: "Returned unchanged." },

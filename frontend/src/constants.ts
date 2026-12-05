@@ -20,9 +20,10 @@ export const ROLE_FILTER_OPTIONS: { value: "" | Role; label: string }[] = [
   { value: "user", label: "Members" },
 ];
 
-export type AppScopeKey = "calendar" | "tracker";
+export type AppScopeKey = "calendar" | "tracker" | "casino";
 
 export const APP_SCOPES: { key: AppScopeKey; label: string; description: string; icon: string }[] = [
   { key: "calendar", label: "Calendar", description: "Legacy Calendar on the web and on phones.", icon: "calendar" },
   { key: "tracker", label: "Tracker", description: "Legacy Tracker on the web and on phones.", icon: "mapPin" },
+  { key: "casino", label: "Casino", description: "Legacy Casino, the play-money games.", icon: "dice" },
 ];

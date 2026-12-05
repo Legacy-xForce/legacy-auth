@@ -14,7 +14,7 @@ describe("shared console constants", () => {
   });
 
   test("the app scopes drive both user forms", () => {
-    expect(APP_SCOPES.map((scope) => scope.key)).toEqual(["calendar", "tracker"]);
+    expect(APP_SCOPES.map((scope) => scope.key)).toEqual(["calendar", "tracker", "casino"]);
     expect(APP_SCOPES.every((scope) => scope.label && scope.description && scope.icon)).toBe(true);
   });
 });
