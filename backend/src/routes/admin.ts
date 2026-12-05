@@ -141,13 +141,13 @@ export function registerAdminRoutes(app: OpenAPIHono<AppEnv>) {
   }), requireAdmin as any, handleUploadUserAvatar);
 }
 
-function describeUserUpdate(body: { username?: string; display_name?: string; role?: string; active?: boolean; password?: string; scopes?: { calendar?: boolean; tracker?: boolean } }) {
+function describeUserUpdate(body: { username?: string; display_name?: string; role?: string; active?: boolean; password?: string; scopes?: Partial<UserScopes> }) {
   const parts: string[] = [];
   if (body.username !== undefined) parts.push(`username=${normalizeUsername(body.username)}`);
   if (body.display_name !== undefined) parts.push(`display_name=${displayNameFromInput(body.display_name)}`);
   if (body.role !== undefined) parts.push(`role=${normalizeRole(body.role)}`);
   if (body.active !== undefined) parts.push(`active=${Boolean(body.active)}`);
-  if (body.scopes !== undefined) parts.push(`scopes=calendar:${Boolean(body.scopes?.calendar)},tracker:${Boolean(body.scopes?.tracker)}`);
+  if (body.scopes !== undefined) parts.push(`scopes=${APP_AUDIENCES.map((app) => `${app}:${Boolean(body.scopes?.[app])}`).join(",")}`);
   if (body.password) parts.push("password=changed");
   return parts.join(" ") || null;
 }
@@ -227,7 +227,7 @@ async function handleUpdateUser(c: Ctx) {
       if (updated) user = updated;
     }
     if (body.scopes !== undefined) {
-      const scopes: UserScopes = { calendar: Boolean(body.scopes?.calendar), tracker: Boolean(body.scopes?.tracker) };
+      const scopes: UserScopes = { calendar: Boolean(body.scopes?.calendar), tracker: Boolean(body.scopes?.tracker), casino: Boolean(body.scopes?.casino) };
       const before = user.scopes;
       const updated = await updateUserScopes(id, scopes);
       if (updated) user = updated;

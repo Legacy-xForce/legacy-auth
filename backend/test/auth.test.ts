@@ -23,7 +23,7 @@ describe("POST /auth/login", () => {
     expect(claims.username).toBe(user.username);
     expect(claims.role).toBe("admin");
     expect(claims.type).toBe("access");
-    expect(claims.scopes).toEqual({ calendar: true, tracker: false });
+    expect(claims.scopes).toEqual({ calendar: true, tracker: false, casino: false });
     expect(claims.exp! - claims.iat!).toBe(config.accessTokenTtlSeconds);
     expect(tokens.expires_in).toBe(config.accessTokenTtlSeconds);
     expect(tokens.refresh_expires_in).toBe(config.refreshTokenTtlSeconds);

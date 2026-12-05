@@ -147,7 +147,7 @@ Body:
 { "username": "alice", "password": "secret", "audience": "calendar" }
 ```
 
-`audience` is optional and names the app the session is for (`calendar` or `tracker`). With it, the access token's `aud` is just that app and the login is refused with `403` if the user's scopes do not include it; the refresh token remembers the app, so every refreshed token keeps the same `aud`. Without it, `aud` lists every app the user's scopes allow.
+`audience` is optional and names the app the session is for (`calendar`, `tracker` or `casino`). With it, the access token's `aud` is just that app and the login is refused with `403` if the user's scopes do not include it; the refresh token remembers the app, so every refreshed token keeps the same `aud`. Without it, `aud` lists every app the user's scopes allow.
 
 Returns `403 Account disabled` if the user exists but is not active, and `429` with a `Retry-After` header after too many failed attempts (see [Throttling and audit log](#throttling-and-audit-log)).
 
@@ -171,7 +171,7 @@ Payload:
   "username": "alice",
   "display_name": "Alice",
   "role": "admin",
-  "scopes": { "calendar": true, "tracker": false },
+  "scopes": { "calendar": true, "tracker": false, "casino": false },
   "type": "access",
   "iss": "https://auth.legacy-group.tech",
   "aud": ["calendar"],
@@ -184,7 +184,7 @@ Payload:
 - `username` — the canonical login identifier, always lowercase. Use it as an identifier, not as a label.
 - `display_name` — the name to show people, preserving capitalization. Optional for tokens issued before this claim existed.
 - `role` — `"admin"` or `"user"`
-- `scopes` — the same `{ calendar, tracker }` object exposed by the [Admin API](#admin-api), snapshotted at the time the token was issued
+- `scopes` — the same `{ calendar, tracker, casino }` object exposed by the [Admin API](#admin-api), snapshotted at the time the token was issued
 - `type` — always `"access"` (refresh tokens, which are separate HS256 JWTs, use `"refresh"` and add a `jti`)
 - `iss` — `JWT_ISSUER`
 - `aud` — the apps this token is for: the login's `audience`, or every app in `scopes` that is `true`. Omitted when that is none (an account that only uses this service's console). An app must reject tokens whose `aud` does not include it.
@@ -320,10 +320,10 @@ All endpoints below require `Authorization: Bearer <access_token>` for a user wi
 - `GET /admin/users?page=&pageSize=&q=&role=` — paginated user list. `q` matches username or display name, `role` filters to `admin` or `user`.
 - `POST /admin/users` — create a user: `{ username, display_name?, password, role?, active? }`. `username` is stored lowercase; `display_name` defaults to `username` as typed.
 - `GET /admin/users/:id` — fetch a single user.
-- `PATCH /admin/users/:id` — update a user: any of `{ username, display_name, role, active, password, scopes: { calendar, tracker } }`. A new `username` also updates `display_name` to the name as typed unless `display_name` is sent too. Setting `password` revokes all of that user's refresh tokens. Setting `active: false` also revokes all sessions.
+- `PATCH /admin/users/:id` — update a user: any of `{ username, display_name, role, active, password, scopes: { calendar, tracker, casino } }`. A new `username` also updates `display_name` to the name as typed unless `display_name` is sent too. Setting `password` revokes all of that user's refresh tokens. Setting `active: false` also revokes all sessions.
 - `POST /admin/users/:id/avatar` — `multipart/form-data` with a `file` field, same rules as `POST /auth/profile-picture` but on behalf of another user.
 
-Users carry a lowercase `username` (the login identifier), a `display_name` (the human-facing name), a `role` (`admin` | `user`), an `active` flag, and a `scopes` object (`{ calendar, tracker }`) used to gate access to other internal apps. The auth service puts only the apps a user has a scope for in the token's `aud`; each app must still check `aud` (or `scopes`) itself. Both `role` and `scopes` are embedded in the [access token](#access-token) at login/refresh time, so downstream apps can read them straight off the verified JWT instead of calling the admin API, at the cost of the values being only as fresh as the user's last token refresh.
+Users carry a lowercase `username` (the login identifier), a `display_name` (the human-facing name), a `role` (`admin` | `user`), an `active` flag, and a `scopes` object (`{ calendar, tracker, casino }`) used to gate access to other internal apps. The auth service puts only the apps a user has a scope for in the token's `aud`; each app must still check `aud` (or `scopes`) itself. Both `role` and `scopes` are embedded in the [access token](#access-token) at login/refresh time, so downstream apps can read them straight off the verified JWT instead of calling the admin API, at the cost of the values being only as fresh as the user's last token refresh.
 
 ### Throttling and audit log
 
@@ -356,20 +356,20 @@ Legacy Auth is an OpenID Provider built on [`node-oidc-provider`](https://github
 
 Register a client (see [Clients](#clients)), then:
 
-1. **Send the browser to `/authorize`** with: `response_type=code`, `client_id`, `redirect_uri` (exactly as registered, or the same path on a subdomain of a registered host, and always sent; there is no default), `scope`, `resource` (`urn:legacy:calendar` or `urn:legacy:tracker`, the app whose API you will call), `code_challenge` + `code_challenge_method=S256` (no other method, no PKCE-less request), `state`, `nonce` (required whenever `openid` is requested), and `prompt=consent` **if you ask for `offline_access`**. OIDC Core drops `offline_access` without it, and the library has no switch to change that. The "consent" is automatic and invisible: users are never shown a consent screen, and with a session they are not shown a login form either. Add `prompt=none` for a silent check (you get `login_required` instead of a form; a native app, i.e. a client redirected to a custom scheme, always gets `interaction_required` because the provider puts native clients through its consent step, so the mobile app must open the browser), `prompt=login` or `max_age` to force a fresh sign-in, `login_hint` to pre-fill the username.
+1. **Send the browser to `/authorize`** with: `response_type=code`, `client_id`, `redirect_uri` (exactly as registered, or the same path on a subdomain of a registered host, and always sent; there is no default), `scope`, `resource` (`urn:legacy:calendar`, `urn:legacy:tracker` or `urn:legacy:casino`, the app whose API you will call), `code_challenge` + `code_challenge_method=S256` (no other method, no PKCE-less request), `state`, `nonce` (required whenever `openid` is requested), and `prompt=consent` **if you ask for `offline_access`**. OIDC Core drops `offline_access` without it, and the library has no switch to change that. The "consent" is automatic and invisible: users are never shown a consent screen, and with a session they are not shown a login form either. Add `prompt=none` for a silent check (you get `login_required` instead of a form; a native app, i.e. a client redirected to a custom scheme, always gets `interaction_required` because the provider puts native clients through its consent step, so the mobile app must open the browser), `prompt=login` or `max_age` to force a fresh sign-in, `login_hint` to pre-fill the username.
 2. **Exchange the code at `/token`** within 60 seconds, once, with the same `redirect_uri` and the `code_verifier`. Redeeming a code twice fails and revokes what the first redemption produced.
 3. **Verify** the ID token (`iss`, `aud` = your `client_id`, `nonce`, signature against the JWKS) and keep the tokens server-side.
 4. **Refresh** with the refresh token. Each refresh returns a new refresh token; the old one is dead. Presenting an old one again revokes the whole grant, **so refresh one request at a time** (a single-flight lock per session). There is no grace window here: two parallel refreshes of one token means one wins and the other fails.
 5. **Sign out** by redirecting to `/logout?id_token_hint=…&post_logout_redirect_uri=…&state=…` (the redirect URI must be registered), and expose a **back-channel logout endpoint** (below).
 
-Scopes: `openid`, `profile`, `offline_access`, `admin` (admins only), and per app `calendar.read`, `calendar.write`, `tracker.read`, `tracker.write`. A user's boolean app scope grants that app's read and write scopes together today; they are separate scopes so they can be split later (`entitledResourceScopes` in `backend/src/oidc/scopes.ts` is the one place to change). A request the user may not make ends with `error=access_denied` at your redirect URI, the OP's version of the legacy `403`; a client only gets the scopes it is registered for.
+Scopes: `openid`, `profile`, `offline_access`, `admin` (admins only), and per app `calendar.read`, `calendar.write`, `tracker.read`, `tracker.write`, `casino.read`, `casino.write`. A user's boolean app scope grants that app's read and write scopes together today; they are separate scopes so they can be split later (`entitledResourceScopes` in `backend/src/oidc/scopes.ts` is the one place to change). A request the user may not make ends with `error=access_denied` at your redirect URI, the OP's version of the legacy `403`; a client only gets the scopes it is registered for.
 
 **Access token** (JWT, header `typ: at+jwt`, ES256, `kid` as in the JWKS) for the resource it was asked for:
 
 ```json
 { "iss": "https://auth.legacy-group.tech", "aud": "calendar", "sub": "8f14e45f-…", "client_id": "calendar-web",
   "scope": "calendar.read calendar.write", "sid": "…", "jti": "…", "iat": 1783774116, "exp": 1783775016,
-  "type": "access", "username": "alice", "display_name": "Alice", "role": "admin", "scopes": { "calendar": true, "tracker": false } }
+  "type": "access", "username": "alice", "display_name": "Alice", "role": "admin", "scopes": { "calendar": true, "tracker": false, "casino": false } }
 ```
 
 `type` and `scopes` are the legacy claims the calendar and tracker check today, kept so they need no change to accept these tokens. `username` is the canonical lowercase identifier; `display_name` is the name to show (additive, so older consumers are unaffected). `aud` is the plain app name they already pin, not the resource indicator. Each app must still check `iss`, `aud`, and a scope. Role and scopes are re-read from the user every time a token is issued, refreshes included, and a refresh fails with `invalid_grant` once the user has lost the app's scope or was disabled.
@@ -410,7 +410,7 @@ Registered relying parties live in `oidc_clients` and are managed with the admin
 
 Redirect URIs are matched exactly (no wildcards, no fragments, no credentials), except that a registered web URI also authorizes the same path and query on any subdomain of its host: `https://<branch>.legacy-calendar.pages.dev/callback` needs only `https://legacy-calendar.pages.dev/callback` registered. This is how Cloudflare Pages preview deployments sign in and out. Subdomains of an IP address are never matched. URIs must be `https` (or `http` on `localhost`), and a custom scheme such as `com.legacy.legacytracker:/oauth2redirect` is only allowed for a public (native) client. There is no client UI yet; the admin API is enough.
 
-The clients from the issues (`calendar-web`, `calendar-spa`, `tracker-spa`, `tracker-mobile`, `auth-console`) are inserted at startup, **disabled**, and the confidential ones have **no secret**, so deploying this changes nothing for anyone. To bring one into service: `POST …/rotate-secret`, put the returned secret in that app's configuration, then `POST …/enable`. Their post-logout and back-channel URIs are defaults (`https://<host>/` and `https://<host>/auth/backchannel-logout`): `PATCH` them to match the app. Seeding never touches a row that exists, so a client seeded by an older release (`tracker-mobile` before legacy-auth#8) is brought up to date with `PATCH`: `allowed_scopes` with `calendar.read`, `post_logout_redirect_uris: ["com.legacy.legacytracker:/logout"]`, `backchannel_logout_uri`, `primary_resource: "urn:legacy:tracker"` and `default_resources: ["urn:legacy:tracker", "urn:legacy:calendar"]`. The old `tracker-web` row is not used any more: leave it disabled or delete it.
+The clients from the issues (`calendar-web`, `calendar-spa`, `tracker-spa`, `tracker-mobile`, `casino-spa`, `auth-console`) are inserted at startup, **disabled**, and the confidential ones have **no secret**, so deploying this changes nothing for anyone. To bring one into service: `POST …/rotate-secret`, put the returned secret in that app's configuration, then `POST …/enable`. Their post-logout and back-channel URIs are defaults (`https://<host>/` and `https://<host>/auth/backchannel-logout`): `PATCH` them to match the app. Seeding never touches a row that exists, so a client seeded by an older release (`tracker-mobile` before legacy-auth#8) is brought up to date with `PATCH`: `allowed_scopes` with `calendar.read`, `post_logout_redirect_uris: ["com.legacy.legacytracker:/logout"]`, `backchannel_logout_uri`, `primary_resource: "urn:legacy:tracker"` and `default_resources: ["urn:legacy:tracker", "urn:legacy:calendar"]`. The old `tracker-web` row is not used any more: leave it disabled or delete it.
 
 **One sign-in for several apps.** A client asks for an app by `resource=urn:legacy:<app>` and its scopes. `primary_resource` names the app the client cannot work without: a user who may not have the client's other apps still signs in, without them (their scopes are left out of the grant, and asking for that app's token later is `invalid_target`), while one who lacks the primary app is refused with `access_denied`. Without it every requested app is required. `default_resources` is for clients that cannot send `resource` twice (AppAuth): a request that names none gets these, limited to the apps whose scopes it asked for. A client with a primary app may also redeem a code, or refresh, without saying which app: it gets the primary one. A refresh that is refused (`invalid_target`) does not use up the refresh token.
 

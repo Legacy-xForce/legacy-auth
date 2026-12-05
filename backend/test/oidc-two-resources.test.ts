@@ -210,7 +210,7 @@ describe("a refused refresh keeps the refresh token", () => {
     // the tracker token says the calendar is gone, which is what a client checks before asking for one
     const tracker = await refreshRequest(app, client, tokens.body.refresh_token, TRACKER);
     expect(tracker.status).toBe(200);
-    expect(claimsOf(tracker.body.access_token).scopes).toEqual({ calendar: false, tracker: true });
+    expect(claimsOf(tracker.body.access_token).scopes).toEqual({ calendar: false, tracker: true, casino: false });
 
     // asking anyway is refused, and takes the tracker session with it
     const refused = await refreshRequest(app, client, tracker.body.refresh_token, CALENDAR);

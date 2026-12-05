@@ -15,6 +15,7 @@ function normalizeScopes(raw: unknown): UserScopes {
   return {
     calendar: Boolean((value as Partial<UserScopes> | null)?.calendar),
     tracker: Boolean((value as Partial<UserScopes> | null)?.tracker),
+    casino: Boolean((value as Partial<UserScopes> | null)?.casino),
   };
 }
 

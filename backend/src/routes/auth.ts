@@ -20,8 +20,9 @@ import { isDeprecatedEndpoint } from "../lib/deprecated.ts";
 import { tokenResponse } from "../lib/tokens.ts";
 import { requireToken } from "../middleware/auth.ts";
 import type { AppEnv, JsonCtx } from "../lib/context.ts";
+import type { AppAudience } from "../types.ts";
 
-type LoginBody = { username: string; password: string; audience?: "calendar" | "tracker" };
+type LoginBody = { username: string; password: string; audience?: AppAudience };
 type RefreshBody = { refresh_token: string };
 type ChangePasswordBody = { current_password: string; new_password: string };
 

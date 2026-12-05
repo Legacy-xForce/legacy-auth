@@ -31,6 +31,7 @@ const role = ref<Role>("user");
 const active = ref(true);
 const calendarScope = ref(false);
 const trackerScope = ref(false);
+const casinoScope = ref(false);
 const password = ref("");
 
 const saving = ref(false);
@@ -50,6 +51,7 @@ const dirty = computed(() => {
     active.value !== u.active ||
     calendarScope.value !== u.scopes.calendar ||
     trackerScope.value !== u.scopes.tracker ||
+    casinoScope.value !== u.scopes.casino ||
     password.value !== ""
   );
 });
@@ -62,6 +64,7 @@ function applyUser(u: User) {
   active.value = u.active;
   calendarScope.value = u.scopes.calendar;
   trackerScope.value = u.scopes.tracker;
+  casinoScope.value = u.scopes.casino;
 }
 
 async function load() {
@@ -84,7 +87,7 @@ async function save() {
       display_name: displayName.value.trim(),
       role: role.value,
       active: active.value,
-      scopes: { calendar: calendarScope.value, tracker: trackerScope.value },
+      scopes: { calendar: calendarScope.value, tracker: trackerScope.value, casino: casinoScope.value },
     };
     if (password.value) payload.password = password.value;
     const updated = await api.patch<User>(`/admin/users/${props.id}`, payload);
@@ -173,6 +176,7 @@ async function confirmDelete() {
         <AppAccessSection
           v-model:calendar="calendarScope"
           v-model:tracker="trackerScope"
+          v-model:casino="casinoScope"
           v-model:active="active"
           :active-description="active ? 'This account can sign in.' : 'Disabled: this account can\'t sign in anywhere.'"
         />

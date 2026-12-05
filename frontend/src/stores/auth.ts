@@ -6,6 +6,7 @@ import { createPasskeyCredential, getPasskeyAssertion } from "../services/webaut
 export type UserScopes = {
   calendar: boolean;
   tracker: boolean;
+  casino: boolean;
 };
 
 export type User = {
